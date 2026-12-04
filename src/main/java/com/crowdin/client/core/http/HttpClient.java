@@ -63,7 +63,8 @@ public interface HttpClient {
                     } else {
                         value = entry.getValue().get().toString();
                         // free-text values may contain spaces or reserved characters
-                        if (entry.getKey().equals("search") || entry.getKey().equals("filter") || entry.getKey().equals("croql")) {
+                        if (entry.getKey().equals("search") || entry.getKey().equals("filter") || entry.getKey().equals("croql")
+                                || entry.getKey().equals("name") || entry.getKey().equals("prefix")) {
                             value = RequestEncoder.encodeSpaces((String) value);
                         }
                     }

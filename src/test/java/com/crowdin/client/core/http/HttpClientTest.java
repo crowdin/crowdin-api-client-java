@@ -55,4 +55,16 @@ public class HttpClientTest {
         String urlWithParams = client.appendUrlParams(url, urlParams);
         assertEquals(url + "?search=Q%26A%20%231&filter=a%2Bb%3D100%25&croql=text%20contains%20%22x%22&orderBy=id%20desc", urlWithParams);
     }
+
+    @Test
+    public void appendUrlParamsTest_nameAndPrefixAreEncoded() {
+        String url = "test.com";
+        Map<String, Optional<Object>> urlParams = new LinkedHashMap<>();
+        urlParams.put("name", Optional.of("Q&A branch"));
+        urlParams.put("prefix", Optional.of("user:1: a+b"));
+        urlParams.put("orderBy", Optional.of("id%20desc"));
+        HttpClient client = new TestHttpClient();
+        String urlWithParams = client.appendUrlParams(url, urlParams);
+        assertEquals(url + "?name=Q%26A%20branch&prefix=user%3A1%3A%20a%2Bb&orderBy=id%20desc", urlWithParams);
+    }
 }
