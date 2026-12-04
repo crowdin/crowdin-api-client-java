@@ -145,13 +145,17 @@ public class ApacheHttpClient implements HttpClient {
 
     private CrowdinApiException toException(int statusCode, String body) {
         try {
-            return this.jsonTransformer.parse(body, CrowdinApiException.class);
+            CrowdinApiException exception = this.jsonTransformer.parse(body, CrowdinApiException.class);
+            if (exception != null) {
+                return exception;
+            }
         } catch (Exception e) {
-            // the body is missing or is not JSON, e.g. an HTML page from a gateway
-            HttpException exception = HttpException.fromMessage("HTTP error " + statusCode, body);
-            exception.getError().setCode(String.valueOf(statusCode));
-            return exception;
+            // the body is not JSON, e.g. an HTML page from a gateway
         }
+        // the body is missing, is JSON null or is not JSON
+        HttpException exception = HttpException.fromMessage("HTTP error " + statusCode, body);
+        exception.getError().setCode(String.valueOf(statusCode));
+        return exception;
     }
 
     private <V> HttpUriRequest buildRequest(String httpMethod, String url, V data, HttpRequestConfig config) {

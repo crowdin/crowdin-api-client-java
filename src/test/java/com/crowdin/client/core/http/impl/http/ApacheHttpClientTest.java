@@ -141,6 +141,18 @@ public class ApacheHttpClientTest {
     }
 
     @Test
+    public void testErrorWithJsonNullBodyKeepsStatus() throws IOException {
+        when(client.execute(any(HttpUriRequest.class))).thenReturn(mockedResponse);
+        when(mockedResponse.getStatusLine()).thenReturn(new BasicStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_INTERNAL_SERVER_ERROR, "Internal Server Error"));
+        when(mockedResponse.getEntity()).thenReturn(new StringEntity("null"));
+
+        HttpException exception = assertThrows(HttpException.class, () -> httpClient.get(organizationUrl, new HttpRequestConfig(), String.class));
+
+        assertEquals("500", exception.getError().getCode());
+        assertEquals("null", exception.getHttpResponse());
+    }
+
+    @Test
     public void testErrorWithoutEntityKeepsStatus() throws IOException {
         when(client.execute(any(HttpUriRequest.class))).thenReturn(mockedResponse);
         when(mockedResponse.getStatusLine()).thenReturn(new BasicStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_NOT_FOUND, "Not Found"));
