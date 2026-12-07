@@ -68,6 +68,13 @@ public interface HttpClient {
                                 || entry.getKey().equals("tokenName")) {
                             value = RequestEncoder.encodeSpaces((String) value);
                         }
+                        // ISO 8601 offsets such as +02:00: a raw '+' is read as a space by the server
+                        if (entry.getKey().equals("dateFrom") || entry.getKey().equals("dateTo")
+                                || entry.getKey().equals("createdAtFrom") || entry.getKey().equals("createdAtTo")
+                                || entry.getKey().equals("deadlineFrom") || entry.getKey().equals("deadlineTo")
+                                || entry.getKey().equals("createdAfter") || entry.getKey().equals("createdBefore")) {
+                            value = ((String) value).replace("+", "%2B");
+                        }
                     }
                     return entry.getKey() + "=" + value.toString();
                 })

@@ -78,4 +78,20 @@ public class HttpClientTest {
         String urlWithParams = client.appendUrlParams(url, urlParams);
         assertEquals(url + "?tokenName=Token%20name%20%231&orderBy=id%20desc", urlWithParams);
     }
+
+    @Test
+    public void appendUrlParamsTest_plusInDateParamsIsEncoded() {
+        String url = "test.com";
+        Map<String, Optional<Object>> urlParams = new LinkedHashMap<>();
+        for (String key : new String[]{"dateFrom", "dateTo", "createdAtFrom", "createdAtTo",
+                "deadlineFrom", "deadlineTo", "createdAfter", "createdBefore"}) {
+            urlParams.put(key, Optional.of("2024-01-01T00:00:00+02:00"));
+        }
+        HttpClient client = new TestHttpClient();
+        String urlWithParams = client.appendUrlParams(url, urlParams);
+        assertEquals(url + "?dateFrom=2024-01-01T00:00:00%2B02:00&dateTo=2024-01-01T00:00:00%2B02:00"
+                + "&createdAtFrom=2024-01-01T00:00:00%2B02:00&createdAtTo=2024-01-01T00:00:00%2B02:00"
+                + "&deadlineFrom=2024-01-01T00:00:00%2B02:00&deadlineTo=2024-01-01T00:00:00%2B02:00"
+                + "&createdAfter=2024-01-01T00:00:00%2B02:00&createdBefore=2024-01-01T00:00:00%2B02:00", urlWithParams);
+    }
 }
