@@ -67,4 +67,15 @@ public class HttpClientTest {
         String urlWithParams = client.appendUrlParams(url, urlParams);
         assertEquals(url + "?name=Q%26A%20branch&prefix=user%3A1%3A%20a%2Bb&orderBy=id%20desc", urlWithParams);
     }
+
+    @Test
+    public void appendUrlParamsTest_tokenNameIsEncoded() {
+        String url = "test.com";
+        Map<String, Optional<Object>> urlParams = new LinkedHashMap<>();
+        urlParams.put("tokenName", Optional.of("Token name #1"));
+        urlParams.put("orderBy", Optional.of("id%20desc"));
+        HttpClient client = new TestHttpClient();
+        String urlWithParams = client.appendUrlParams(url, urlParams);
+        assertEquals(url + "?tokenName=Token%20name%20%231&orderBy=id%20desc", urlWithParams);
+    }
 }
