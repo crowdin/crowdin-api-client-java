@@ -54,6 +54,9 @@ public class UsersApiTest extends TestClient {
                 RequestMock.build(this.url + "/groups/" + group3Id + "/managers", HttpGet.METHOD_NAME, "api/users/listGroupManagersOrderByIdDesc.json", new HashMap<String, String>() {{
                     put("orderBy", "id%20desc");
                 }}),
+                RequestMock.build(this.url + "/groups/" + group3Id + "/managers", HttpGet.METHOD_NAME, "api/users/listGroupManagers.json", new HashMap<String, String>() {{
+                    put("teamIds", "1,2");
+                }}),
                 RequestMock.build(this.url + "/groups/" + groupId + "/managers", HttpPatch.METHOD_NAME, "api/users/editGroupManagers.json", "api/users/listGroupManagers.json"),
                 RequestMock.build(this.url + "/groups/" + groupId + "/managers/" + userId, HttpGet.METHOD_NAME, "api/users/groupManager.json"),
                 RequestMock.build(String.format("%s/projects/%d/members", this.url, projectId2), HttpGet.METHOD_NAME, "api/users/listProjectMembersEnterprise.json"),
@@ -155,6 +158,21 @@ public class UsersApiTest extends TestClient {
 
         assertEquals(groupId, response.getData().get(0).getData().getId());
         assertEquals(userId, response.getData().get(0).getData().getUser().getId());
+    }
+
+    @Test
+    public void listGroupManagersTest_teamIds() {
+        ResponseList<GroupManager> response = this.getUsersApi().listGroupManagers(group3Id, Arrays.asList(1L, 2L), null);
+        assertEquals(1, response.getData().size());
+    }
+
+    @Test
+    public void listGroupManagersTest_paramsTeamIds() {
+        ListGroupManagersParams params = new ListGroupManagersParams();
+        params.setTeamIds(Arrays.asList(1L, 2L));
+
+        ResponseList<GroupManager> response = this.getUsersApi().listGroupManagers(group3Id, params);
+        assertEquals(1, response.getData().size());
     }
 
     @Test

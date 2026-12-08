@@ -33,7 +33,7 @@ public class UsersApi extends CrowdinApi {
      */
     public ResponseList<GroupManager> listGroupManagers(Long groupId, List<Long> teamIds, String orderBy) throws HttpException, HttpBadRequestException {
         Map<String, Optional<Object>> queryParams = HttpRequestConfig.buildUrlParams(
-                "teamIds", Optional.ofNullable(teamIds),
+                "teamIds", Optional.ofNullable(joinIds(teamIds)),
                 "orderBy", Optional.ofNullable(orderBy)
         );
         GroupManagerResponseList response = this.httpClient.get(this.url + "/groups/" + groupId + "/managers", new HttpRequestConfig(queryParams), GroupManagerResponseList.class);
@@ -53,7 +53,7 @@ public class UsersApi extends CrowdinApi {
         ListGroupManagersParams query = Optional.ofNullable(params).orElse(new ListGroupManagersParams());
 
         Map<String, Optional<Object>> queryParams = HttpRequestConfig.buildUrlParams(
-                "teamIds", Optional.ofNullable(query.getTeamIds()),
+                "teamIds", Optional.ofNullable(joinIds(query.getTeamIds())),
                 "orderBy", Optional.ofNullable(OrderByField.generateSortParam(query.getOrderBy())),
                 "limit", Optional.ofNullable(query.getLimit()),
                 "offset", Optional.ofNullable(query.getOffset())
@@ -498,5 +498,9 @@ public class UsersApi extends CrowdinApi {
     public ResponseObject<TeamMember> getMemberInfo(Long projectId, Long memberId) throws HttpException, HttpBadRequestException {
         TeamMemberResponseObject teamMemberResponseObject = this.httpClient.get(this.url + "/projects/" + projectId + "/members/" + memberId, new HttpRequestConfig(), TeamMemberResponseObject.class);
         return ResponseObject.of(teamMemberResponseObject.getData());
+    }
+
+    private static String joinIds(List<Long> ids) {
+        return ids == null ? null : ids.stream().map(String::valueOf).collect(Collectors.joining(","));
     }
 }
