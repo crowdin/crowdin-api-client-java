@@ -94,4 +94,14 @@ public class HttpClientTest {
                 + "&deadlineFrom=2024-01-01T00:00:00%2B02:00&deadlineTo=2024-01-01T00:00:00%2B02:00"
                 + "&createdAfter=2024-01-01T00:00:00%2B02:00&createdBefore=2024-01-01T00:00:00%2B02:00", urlWithParams);
     }
+
+    @Test
+    public void appendUrlParamsTest_spacesInOrderByAreEncoded() {
+        String url = "test.com";
+        Map<String, Optional<Object>> urlParams = new LinkedHashMap<>();
+        urlParams.put("orderBy", Optional.of("createdAt desc,name"));
+        HttpClient client = new TestHttpClient();
+        String urlWithParams = client.appendUrlParams(url, urlParams);
+        assertEquals(url + "?orderBy=createdAt%20desc,name", urlWithParams);
+    }
 }

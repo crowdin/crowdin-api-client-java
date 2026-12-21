@@ -67,6 +67,9 @@ public interface HttpClient {
                                 || entry.getKey().equals("name") || entry.getKey().equals("prefix")
                                 || entry.getKey().equals("tokenName")) {
                             value = RequestEncoder.encodeSpaces((String) value);
+                        } else if (entry.getKey().equals("orderBy")) {
+                            // may already be encoded by OrderByField, so only replace spaces
+                            value = ((String) value).replace(" ", "%20");
                         }
                         // ISO 8601 offsets such as +02:00: a raw '+' is read as a space by the server
                         if (entry.getKey().equals("dateFrom") || entry.getKey().equals("dateTo")
